@@ -10,7 +10,7 @@
  * run on a different runtime, and fetch() needs no bundling or polyfills.
  */
 
-const DEFAULT_MODEL = "gemini-2.0-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash";
 
 /* House rules travel with every request. The model is stateless and the
    client is untrusted, so these cannot live in the browser — a caller could
@@ -104,10 +104,11 @@ async function handleChat(request, env) {
     });
 
     if (!res.ok) {
-      /* Log the provider's message server-side only: it can disclose key
-         state and quota details that the browser has no business seeing. */
+      /* The provider's message is logged server-side only: it can disclose
+         key state and quota details the browser has no business seeing.
+         The bare status code is safe and makes a failure diagnosable. */
       console.error("gemini http", res.status, await res.text());
-      return json({ error: "Assistant unavailable" }, 502);
+      return json({ error: "Assistant unavailable", upstream: res.status }, 502);
     }
 
     const data = await res.json();
@@ -123,6 +124,15 @@ async function handleChat(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    /* Configuration check. Reports whether the key is present and which
+       model is selected — never the key, or any part of it. */
+    if (url.pathname === "/api/health") {
+      return json({
+        ok: true,
+        keyConfigured: Boolean(env.GEMINI_API_KEY),
+        model: env.GEMINI_MODEL || DEFAULT_MODEL,
+      });
+    }
     if (url.pathname === "/api/chat") return handleChat(request, env);
     if (url.pathname.startsWith("/api/")) return json({ error: "Not found" }, 404);
     /* Anything else falls through to the built site. */
