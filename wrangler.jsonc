@@ -13,5 +13,12 @@
     // Only API calls reach worker.js; everything else is served as a static
     // asset without invoking the script at all.
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "corpus-db",
+      "database_id": "ebe83c71-605f-4d69-84fe-11d9e260249d"
+    }
+  ]
 }

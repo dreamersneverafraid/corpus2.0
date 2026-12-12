@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Assistant } from "./Assistant";
+import { SavedPlans } from "./SavedPlans";
 import { Calculators } from "./Calculators";
 import { Bar, Counter, Donut, ProjectionChart, Radar, RiskGauge, useFormatters } from "./charts";
 import { alternativesFor, analyseGoals, assessRisk, planAllocation, portfolioReturn, productReturn, recommend } from "./engine";
@@ -784,6 +785,31 @@ export function Advisor() {
                 ))}
               </div>
             ) : null}
+          </section>
+
+          {/* --------------------------------------------------- save/load */}
+          <section className="panel" id="saved">
+            <header className="panel-head">
+              <h2>Save &amp; reload</h2>
+              <p>Keep this plan and come back to it later from any device, using a short code.</p>
+            </header>
+            <SavedPlans
+              profile={profile}
+              assumptions={assumptions}
+              summary={{
+                band: bandMeta.label,
+                capacityScore: risk.capacityScore,
+                blendedReturn: Number(ret.base.toFixed(2)),
+                projected: Math.round(finalValue),
+                invested: Math.round(totalInvested),
+                savedWith: assumptions.asOf,
+              }}
+              onLoad={(p, a) => {
+                setProfile(p);
+                setAssumptions(a);
+                setSubmitted(true);
+              }}
+            />
           </section>
 
           {/* ------------------------------------------------------- report */}
