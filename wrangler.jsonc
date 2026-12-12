@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "corpus",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // Vite writes the built site here. Without this, wrangler has no idea
+    // which folder holds the static files and refuses to deploy.
+    "directory": "./dist",
+    // One-page app: unknown paths serve index.html instead of a 404.
+    "not_found_handling": "single-page-application"
+  }
+}
