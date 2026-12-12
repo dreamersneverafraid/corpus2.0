@@ -1095,3 +1095,32 @@ body::before {
 .saveload-note { font-size: 12.5px; color: var(--faint); }
 
 @media (max-width: 760px) { .saveload { grid-template-columns: 1fr; } }
+
+.code-in input.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+.code-in input:not(.mono) { font-family: inherit; letter-spacing: normal; text-transform: none; }
+.code-in .cta { flex: none; padding: 12px 24px; }
+
+.saved-list { grid-column: 1 / -1; border-top: 1px solid var(--glass-line-soft); padding-top: 18px; }
+.saved-list h4 {
+  font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--faint); margin-bottom: 12px;
+}
+.saved-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.saved-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 12px 15px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-line-soft);
+}
+.saved-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.saved-meta strong { font-size: 14.5px; }
+.saved-meta span { font-size: 12px; color: var(--muted); }
+.saved-meta code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.1em; color: var(--petal);
+}
+.saved-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.saved-actions .ghost { padding: 7px 13px; font-size: 12.5px; }
