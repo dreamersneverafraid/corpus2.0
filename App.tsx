@@ -12,7 +12,7 @@ export const TEAM: Member[] = [
   { name: "Bhavya", from: "#f7b7c6", to: "#d2607f" },
   { name: "Shobhit", from: "#f6cf92", to: "#d9893f" },
   { name: "Samaira", from: "#c9b4f3", to: "#8661d4" },
-  { name: "Aradhya", from: "#9fe0d2", to: "#4da392" },
+  { name: "Aaradhya", from: "#9fe0d2", to: "#4da392" },
 ];
 
 function Monogram({ member, size = 54 }: { member: Member; size?: number }) {

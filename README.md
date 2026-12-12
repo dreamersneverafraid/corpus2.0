@@ -1,7 +1,7 @@
 # Corpus — Investment Advisor
 
 A personal investment planning tool with a real-time 3D hero. Built by
-**Bhavya, Shobhit, Samaira and Aradhya**.
+**Bhavya, Shobhit, Samaira and Aaradhya**.
 
 Everything the planner does runs in the browser: no account, no server, no data
 leaves the page. The only exception is the optional AI assistant, which is off
