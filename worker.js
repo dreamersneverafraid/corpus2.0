@@ -221,6 +221,20 @@ async function handleChat(request, env) {
          key state and quota details the browser has no business seeing.
          The bare status code is safe and makes a failure diagnosable. */
       console.error("gemini http", res.status, await res.text());
+      /* 429 from the provider is a quota wall, not a fault in this app. Saying
+       * so plainly saves the next person hunting for a bug that isn't there.
+       * The provider's own message stays server-side: it can disclose key and
+       * quota detail the browser has no business seeing. */
+      if (res.status === 429) {
+        return json(
+          {
+            error:
+              "The AI provider's usage limit has been reached. This is a quota on the API key, not a fault in your plan — try again in a minute, or later today if the daily limit is used up.",
+            upstream: 429,
+          },
+          429,
+        );
+      }
       return json({ error: "Assistant unavailable", upstream: res.status }, 502);
     }
 

@@ -85,7 +85,17 @@ export function Assistant({ context }: { context: string }) {
     if (!isJson || res.status === 404 || res.status === 405 || res.status === 501 || res.status === 503) {
       throw new NoRoute(String(res.status));
     }
-    if (res.status === 429) throw new Error("Too many questions at once — wait a moment and try again.");
+    if (res.status === 429) {
+      /* Two different 429s reach here: this app's own per-IP speed bump, and
+         the AI provider's quota wall. They need different advice, so prefer
+         the server's own wording and fall back only if it sent none. */
+      const d = await res.json().catch(() => ({}));
+      throw new Error(
+        typeof d?.error === "string" && d.error
+          ? d.error
+          : "Too many questions at once — wait a moment and try again.",
+      );
+    }
     if (!res.ok) throw new Error("The assistant could not answer that just now.");
     const data = await res.json().catch(() => ({}));
     if (!data?.text) throw new Error("The assistant returned an empty answer.");
