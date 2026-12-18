@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Assistant } from "./Assistant";
 import { SavedPlans } from "./SavedPlans";
+import { WhereToInvest } from "./WhereToInvest";
 import { Calculators } from "./Calculators";
 import { Bar, Counter, Donut, ProjectionChart, Radar, RiskGauge, useFormatters } from "./charts";
 import { alternativesFor, analyseGoals, assessRisk, planAllocation, portfolioReturn, productReturn, recommend } from "./engine";
@@ -109,6 +110,8 @@ export function Advisor() {
       `Assumptions as of ${assumptions.asOf}: inflation ${assumptions.inflation}%, FD ${assumptions.bankFD}%, equity index ${assumptions.equityIndex}%.`,
       `Goals: ${profile.goals.map((g) => `${g.label} — ${g.targetAmount} in ${g.years}y`).join("; ") || "none stated"}.`,
       "All rates are user-editable assumptions. No live market data is available to this page.",
+      "",
+      "On WHERE and HOW to invest: each recommendation in the app carries a provider directory (Indian banks, SEBI-registered brokers, AMFI-registered fund platforms, RBI Retail Direct, India Post) and a step-by-step process guide. When asked where or how to invest, name the kinds of provider and the process, tell the user to verify any provider on SEBI's or AMFI's own list, and say to read current fees and rates on the provider's own page. Never state a specific fee, brokerage, interest rate or minimum amount as fact — you do not have live data. Never ask for an OTP, PIN, password or card detail, and never suggest transferring money to a personal account.",
     ];
     return lines.join("\n");
   }, [profile, risk, plan, recs, ret, assumptions, country, symbol, bandMeta, f]);
@@ -571,6 +574,8 @@ export function Advisor() {
                             </ul>
                           </div>
                         ) : null}
+
+                        <WhereToInvest product={r.product} profile={profile} />
                       </div>
                     ) : null}
                   </article>

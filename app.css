@@ -1124,3 +1124,78 @@ body::before {
 }
 .saved-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 .saved-actions .ghost { padding: 7px 13px; font-size: 12.5px; }
+
+/* ----------------------------------------------------- where to invest --- */
+
+.wti {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--glass-line-soft);
+}
+.wti--none h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin-bottom: 8px; }
+.wti--none p { font-size: 13.5px; color: #bcc6ce; }
+
+.wti-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.wti-tabs button {
+  padding: 8px 14px; font-size: 12.5px; border-radius: 999px;
+  border: 1px solid var(--glass-line-soft); background: rgba(255,255,255,.04); color: var(--muted);
+  transition: all .18s var(--ease);
+}
+.wti-tabs button.is-on { background: rgba(240,168,184,.18); border-color: var(--rose); color: var(--petal); }
+
+.wti-lede { font-size: 13px; color: var(--muted); margin-bottom: 15px; }
+.wti-empty { font-size: 13.5px; color: var(--faint); }
+
+.wti-platforms { display: flex; flex-direction: column; gap: 11px; }
+.wti-card {
+  padding: 15px 17px; border-radius: 16px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--glass-line-soft);
+}
+.wti-card header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.wti-card header > div { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.wti-card header strong { font-size: 15px; }
+.wti-visit { padding: 7px 14px; font-size: 12.5px; }
+
+.wti-facts { margin: 0; display: grid; gap: 9px; }
+.wti-facts > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; }
+.wti-facts dt { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); padding-top: 2px; }
+.wti-facts dd { margin: 0; font-size: 13px; color: #bcc6ce; }
+.wti-facts a { color: var(--petal); }
+.wti-note { margin-top: 11px; font-size: 12.5px; color: var(--muted); font-style: italic; }
+
+.wti-verify {
+  margin-top: 16px; padding: 15px 17px; border-radius: 16px;
+  background: rgba(227,179,65,.07); border: 1px solid rgba(227,179,65,.25);
+}
+.wti-verify h4 { font-size: 13px; color: var(--lantern); margin-bottom: 7px; }
+.wti-verify p { font-size: 12.5px; color: #d8d2c0; margin-bottom: 11px; }
+.wti-verify-links { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 11px; }
+.wti-warn { font-size: 12.5px; color: #e8b4b4; margin: 0; }
+
+.wti-eligibility { margin: 0 0 15px; }
+.wti-eligibility ul { margin: 8px 0 0; padding-left: 18px; }
+.wti-eligibility li { font-size: 13px; margin-bottom: 4px; }
+
+.wti-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.wti-steps li { display: flex; gap: 13px; align-items: flex-start; }
+.wti-step-no {
+  width: 25px; height: 25px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(240,168,184,.18); color: var(--petal);
+  font-size: 12px; font-weight: 600; margin-top: 1px;
+}
+.wti-steps strong { font-size: 13.5px; display: block; margin-bottom: 3px; }
+.wti-steps p { font-size: 13px; color: var(--muted); margin: 0; }
+
+.wti-watch { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--glass-line-soft); }
+.wti-watch h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--lantern); margin-bottom: 9px; }
+.wti-watch ul { margin: 0 0 14px; padding-left: 18px; }
+.wti-watch li { font-size: 13px; color: #e3cfa0; margin-bottom: 5px; }
+
+.wti-journey { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wti-journey label { display: flex; align-items: center; gap: 11px; cursor: pointer; font-size: 13.5px; }
+.wti-journey input { accent-color: var(--rose); width: 17px; height: 17px; flex: none; }
+.wti-journey input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+@media (max-width: 760px) {
+  .wti-facts > div { grid-template-columns: 1fr; gap: 3px; }
+}
