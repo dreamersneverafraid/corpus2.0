@@ -4,7 +4,7 @@
  * everything else is served straight from the built site in dist/.
  *
  *   GET  /api/health       configuration check — never returns the key
- *   POST /api/chat         Gemini-backed assistant
+ *   POST /api/chat         Gemini-backed assistant (Google Search grounded)
  *   POST /api/plans        save a plan, returns a share code
  *   GET  /api/plans/:code  load a saved plan
  *
@@ -29,6 +29,21 @@ planning tool. Follow these rules without exception:
   decision that needs one.
 - Plain language, short paragraphs, no jargon without explaining it.
 - Keep answers under about 200 words unless asked for more.
+
+You have Google Search available. Use it whenever the question depends on a
+current figure or fact: a gold or share price, a scheme interest rate, a fund's
+recent return, a tax rule, a platform's charges, or anything the user asks for
+"today" or "right now". Never answer such a question from memory, because your
+training data is out of date and a stale figure in a money decision is worse
+than no figure.
+
+When you have searched: give the figure, say what it is as of, and name the
+source in the text. If the search does not settle it, say plainly that you could
+not confirm a current figure and point the user to the official source — do not
+fall back on a remembered number.
+
+When you have not searched, do not state any current rate, price or charge as
+fact. Say what it depends on and where to look it up.
 `.trim();
 
 /* Per-isolate rate limit. Workers isolates are short-lived and there are many
@@ -191,7 +206,13 @@ async function handleChat(request, env) {
       },
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 600 },
+        /* Google Search grounding. The model decides for itself whether a
+         * question needs a search, so an ordinary "explain SIP" answer costs
+         * nothing extra and "what is gold at today" goes to the live web.
+         * Without this the model would answer current rates from training
+         * data: confident, specific and wrong. */
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
       }),
     });
 
@@ -210,7 +231,27 @@ async function handleChat(request, env) {
         : [];
     const text = parts.map((p) => (p && p.text) || "").join("");
     if (!text.trim()) return json({ error: "Empty response from the model" }, 502);
-    return json({ text });
+
+    /* Grounding metadata, when the model chose to search. Google's terms
+     * require the sources to be shown to the user, and a live figure with no
+     * visible source is indistinguishable from an invented one — so the
+     * client renders these, it does not just log them. */
+    const gm =
+      (data.candidates && data.candidates[0] && data.candidates[0].groundingMetadata) || null;
+    const sources = [];
+    if (gm && Array.isArray(gm.groundingChunks)) {
+      for (const c of gm.groundingChunks) {
+        const w = c && c.web;
+        if (w && w.uri) {
+          sources.push({ title: String(w.title || w.uri).slice(0, 120), uri: String(w.uri) });
+        }
+        if (sources.length >= 6) break;
+      }
+    }
+    const queries =
+      gm && Array.isArray(gm.webSearchQueries) ? gm.webSearchQueries.slice(0, 4).map(String) : [];
+
+    return json({ text, sources, queries, grounded: sources.length > 0 });
   } catch (err) {
     console.error("gemini request failed:", err);
     return json({ error: "Assistant unavailable" }, 502);

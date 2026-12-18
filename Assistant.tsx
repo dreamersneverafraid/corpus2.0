@@ -17,7 +17,8 @@ const SUGGESTIONS = [
   "How much should I invest monthly to reach my goal?",
 ];
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Source = { title: string; uri: string };
+type Msg = { role: "user" | "assistant"; content: string; sources?: Source[] };
 
 /* Thrown when /api/chat simply is not there — i.e. the app is running
    somewhere static (GitHub Pages, a plain file) rather than on a host with
@@ -65,7 +66,7 @@ export function Assistant({ context }: { context: string }) {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
 
-  const askRoute = async (question: string): Promise<string> => {
+  const askRoute = async (question: string): Promise<{ text: string; sources: Source[] }> => {
     let res: Response;
     try {
       res = await fetch("/api/chat", {
@@ -88,7 +89,24 @@ export function Assistant({ context }: { context: string }) {
     if (!res.ok) throw new Error("The assistant could not answer that just now.");
     const data = await res.json().catch(() => ({}));
     if (!data?.text) throw new Error("The assistant returned an empty answer.");
-    return data.text as string;
+    const sources: Source[] = Array.isArray(data.sources)
+      ? data.sources
+          .filter((x: unknown): x is Source => {
+            const s = x as Source;
+            /* Only http(s) links are rendered. The model does not choose these
+               — they come from the search tool — but an anchor built from
+               unchecked text is how a javascript: URL ends up in the page. */
+            if (!s || typeof s.uri !== "string") return false;
+            try {
+              const u = new URL(s.uri);
+              return u.protocol === "https:" || u.protocol === "http:";
+            } catch {
+              return false;
+            }
+          })
+          .slice(0, 6)
+      : [];
+    return { text: data.text as string, sources };
   };
 
   const askCapability = async (question: string, onText: (t: string) => void): Promise<string> => {
@@ -136,9 +154,12 @@ export function Assistant({ context }: { context: string }) {
 
     try {
       let answer = "";
+      let sources: Source[] = [];
       if (!routeMissing.current) {
         try {
-          answer = await askRoute(question);
+          const out = await askRoute(question);
+          answer = out.text;
+          sources = out.sources;
         } catch (e) {
           if (e instanceof NoRoute) {
             routeMissing.current = true;          // don't retry the route again
@@ -147,6 +168,13 @@ export function Assistant({ context }: { context: string }) {
       }
       if (!answer) answer = await askCapability(question, stream);
       stream(answer);
+      if (sources.length) {
+        setMsgs((cur) => {
+          const copy = [...cur];
+          copy[copy.length - 1] = { role: "assistant", content: answer, sources };
+          return copy;
+        });
+      }
     } catch (e) {
       setMsgs(next);
       if (e instanceof NoRoute) {
@@ -196,6 +224,16 @@ export function Assistant({ context }: { context: string }) {
           msgs.map((m, i) => (
             <div key={i} className={`bubble bubble--${m.role}`}>
               {m.content || (busy && i === msgs.length - 1 ? <em className="thinking">Thinking…</em> : null)}
+              {m.sources && m.sources.length ? (
+                <div className="bubble-sources">
+                  <span>Looked up just now ·</span>
+                  {m.sources.map((s) => (
+                    <a key={s.uri} href={s.uri} target="_blank" rel="noopener noreferrer">
+                      {s.title}
+                    </a>
+                  ))}
+                </div>
+              ) : null}
             </div>
           ))
         )}
